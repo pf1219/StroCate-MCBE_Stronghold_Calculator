@@ -59,11 +59,6 @@ if len(default)<16 and False:
     default.append("Around last throw")
     default.append(75)
     default.append(12)
-    
-default_hotkey=["[","]","=","F9","F10","F4","s p","s m","p","m","d c","d v","d x","d n","d m","s i","d ;"]
-for i in range(len(default_hotkey)):
-    if len(default)<(16+i):
-        default.append(default_hotkey[i])
 
 # version name parity
 if default[14]=="Copy+Paste":
@@ -75,22 +70,26 @@ elif default[7]=="Pre 1.18.30" or default[7]=="1.11+":
 elif default[7]=="1.4+":
     default[7]="1.4~1.10"
 
-# Load preset
+# Import hotkey
+# 0 coord1, 1 coord 2, 2 add data, 3 start track, 4 end track, 5 minimize, 6 +0.5, 7 -0.5, 8 +0.1, 9 -0.1
+# 10 digdown, 11 bt dig, 12 hide coord, 13 save coord, 14 show coord, 15 change input method, 16 set spawn
+# 17 clear data
+default_hotkey=["[","]","=","F9","F10","F4","s p","s m","p","m","d z","d v","d x","d n","d m","s i","d ;","Delete"]
+lenhotkey=len(default_hotkey)
+
 if len(setting_data)<2:
     cur_hotkey=[]
-    for i in range(len(default_hotkey)):
-        try:
-            cur_hotkey.append(default[15+i])
-        except:
-            cur_hotkey.append(default_hotkey[i])
+    for i in range(lenhotkey):
+        cur_hotkey.append(default_hotkey[i])
 else:
-    cur_hotkey=setting_data[1]
-    for i in range(len(default_hotkey)):
+    cur_hotkey=list(setting_data[1])
+    for i in range(lenhotkey):
         try:
             cur_hotkey[i]
         except:
             cur_hotkey.append(default_hotkey[i])
-            
+
+# Load preset            
 if len(setting_data)>2:
     for i in range(3,len(setting_data)):
         preset_name.append(setting_data[i][0])
@@ -284,7 +283,7 @@ hotkeybar.add_cascade(label="Hotkeys",menu=hotkeylist)
 # About
 about.add_cascade(label="/StroCate: Bedrock Stronghold Calculator")
 about.add_cascade(label="Made by LHS1219")
-about.add_cascade(label="Version 2.12.0 (2026.11.04.)")
+about.add_cascade(label="Version 2.12.1 (2026.12.04.)")
 about.add_separator()
 def open_github():
     webbrowser.open("https://github.com/pf1219/StroCate-MCBE_Stronghold_Calculator")
@@ -986,37 +985,31 @@ c2_but.place(x=200,y=35)
 pixel_dis=tk.Label(win,text="Pixel")
 
 # Hotkey
-bg=BG()
-bg.gbind("<KeyRelease>",clear_input_buffer())
-
-def key_press1(event):
+def key_press1():
     try:
         set_c1()
-        clear_input_buffer()
     except:
         option_info.config(text="Paste coord 1 error",fg="#AA0000")
 
-def key_press2(event):
+def key_press2():
     try:
         if calibrating_align:
             set_cal_c2()
         elif cur_input_mode.get()=="Coord+Coord" or cur_input_mode.get()=="Pixel Perfect":
             set_c2()
-        clear_input_buffer()
     except:
         option_info.config(text="Paste coord 2 error",fg="#AA0000")
 
-def key_press3(event):
+def key_press3():
     try:
         if calibrating_align:
             add_align_calibration()
         else:
             add_point()
-        clear_input_buffer()
     except:
         option_info.config(text="Add data error",fg="#AA0000")
 
-def key_press7(event):
+def key_press7():
     try:
         if cur_input_mode.get()=="Pixel Perfect":
             try:
@@ -1031,7 +1024,7 @@ def key_press7(event):
     except:
         option_info.config(text="Pixel shift +0.5 error",fg="#AA0000")
 
-def key_press8(event):
+def key_press8():
     try:
         if cur_input_mode.get()=="Pixel Perfect":
             try:
@@ -1042,11 +1035,10 @@ def key_press8(event):
             except:
                 pixel_inp.delete(0,tk.END)
                 pixel_inp.insert(0,"0")
-        clear_input_buffer()
     except:
         option_info.config(text="Pixel shift -0.5 error",fg="#AA0000")
 
-def key_press9(event):
+def key_press9():
     try:
         if cur_input_mode.get()=="Pixel Perfect":
             try:
@@ -1057,11 +1049,10 @@ def key_press9(event):
             except:
                 pixel_inp.delete(0,tk.END)
                 pixel_inp.insert(0,"0.1")
-        clear_input_buffer()
     except:
         option_info.config(text="Pixel shift +0.1 error",fg="#AA0000")
 
-def key_press10(event):
+def key_press10():
     try:
         if cur_input_mode.get()=="Pixel Perfect":
             try:
@@ -1072,12 +1063,11 @@ def key_press10(event):
             except:
                 pixel_inp.delete(0,tk.END)
                 pixel_inp.insert(0,"0")
-        clear_input_buffer()
     except:
         option_info.config(text="Pixel shift -0.1 error",fg="#AA0000")
 
 # Dig spot
-def key_press11(event):
+def key_press11():
     try:
         coords=READCOORD(sw,sh,debug,0)
         if coords.valid:
@@ -1164,11 +1154,10 @@ def key_press11(event):
                 labels[8][3].config(text=f'{prob_dig*100:.1f}'+"%",fg=rgb_to_hex(col_code[0],col_code[1],col_code[2]))
             else:
                 labels[8][3].config(text='')
-        clear_input_buffer()
     except:
         option_info.config(text="Stronghold digspot error",fg="#AA0000")
 
-def key_press12(event):
+def key_press12():
     try:
         coords=READCOORD(sw,sh,debug,0)
         if coords.valid:
@@ -1177,19 +1166,17 @@ def key_press12(event):
             labels[8][1].config(text="({},{})".format(btres[2],btres[3]),fg="#000000")
             labels[8][2].config(text="({},{})".format(btres[4],btres[5]),fg="#000000")
             labels[8][3].config(text="BT Dig",fg="#000000")
-        clear_input_buffer()
     except:
         option_info.config(text="Buried treasure dig spot error",fg="#AA0000")
 
-def key_press13(event):
+def key_press13():
     try:
         display()
-        clear_input_buffer()
     except:
         option_info.config(text="Hide dig spot error",fg="#AA0000")
 
 saved_coord=[0,0,0]
-def key_press14(event):
+def key_press14():
     try:
         global saved_coord
         coords=READCOORD(sw,sh,debug,1)
@@ -1199,31 +1186,30 @@ def key_press14(event):
         labels[8][1].config(text="")
         labels[8][2].config(text="Saved Coord",fg="#000000")
         labels[8][3].config(text="")
-        clear_input_buffer()
     except:
         option_info.config(text="Save coordinate error",fg="#AA0000")
     
-def key_press15(event):
+def key_press15():
     try:
         labels[8][0].config(text="({},{},{})".format(saved_coord[0],saved_coord[1],saved_coord[2]),fg="#000000")
         labels[8][1].config(text="")
         labels[8][2].config(text="Saved Coord",fg="#000000")
         labels[8][3].config(text="")
-        clear_input_buffer()
     except:
         option_info.config(text="Display saved digspot error",fg="#AA0000")
     
-def key_press16(event):
+def key_press16():
     try:
         curinpind=input_mode_list.index(cur_input_mode.get())
         curinpind=(curinpind+1)%4
+        if curinpind==1:
+            curinpind=curinpind+1
         cur_input_mode.set(input_mode_list[curinpind])
         set_mode()
-        clear_input_buffer()
     except:
         option_info.config(text="Change input mode error",fg="#AA0000")
 
-def key_press17(event):
+def key_press17():
     global x1,x2,z1,z2
     try:
         start_time=time.time()
@@ -1257,6 +1243,13 @@ def key_press17(event):
         display(0)
     except:
         option_info.config(text="Set spawn point error",fg="#AA0000")
+
+def key_press18():
+    try:
+        print("CLEAR DATA")
+        clear()
+    except:
+        option_info.config(text="Clear data error",fg="#AA0000")
                 
 # Mouse tracking
 sum_move=ctypes.c_int(0)
@@ -1273,10 +1266,9 @@ def start_track():
     if calibrating==0 and cur_input_mode.get()=="Mouse Tracking" and default[12]>0:
         track_dis.config(text="Align and press F10")
         measuring=2
-def key_press4(event):
+def key_press4():
     try:
         start_track()
-        clear_input_buffer()
     except:
         option_info.config(text="Start mouse tracking error",fg="#AA0000")
 
@@ -1311,22 +1303,20 @@ def stop_track():
         c2_dis.config(text="Angle: "+str(round(track_angle))+" Deg")
         measuring=0
         track_dis.config(text="Face pos X, Press F9")
-def key_press5(event):
+def key_press5():
     try:
         stop_track()
-        clear_input_buffer()
     except:
         option_info.config(text="End mouse tracking error",fg="#AA0000")
 
 # Iconify
-def key_press6(event):
+def key_press6():
     try:
         if win.state()=="iconic":
             win.state("normal")
         else:
             win.state("iconic")
         set_infobar()
-        clear_input_buffer()
     except:
         option_info.config(text="Minimize window error",fg="#AA0000")
 
@@ -1334,7 +1324,7 @@ def key_press6(event):
 hotkey_desc=["Paste coord 1","Paste coord 2","Add data","Start mouse tracking","End mouse tracking","Minimize window",
              "Pixel shift +0.5","Pixel shift -0.5","Pixel shift +0.1","Pixel shift -0.1","Stronghold dig spot",
              "Buried treasure dig spot","Hide dig spot","Save coordinate","Display saved coordinate","Change input mode",
-             "Set spawn point"]
+             "Set spawn point","Clear data"]
 def keybind_help():
     nhelp=hotkeylist.index("end")
     if isinstance(nhelp,int):
@@ -1357,53 +1347,102 @@ keybind_help()
 
 # Keybind
 key_press=[]
-for i in range(len(hotkey_desc)):
-    exec("key_press.append(key_press{})".format(i+1))
+for i in range(lenhotkey):
+    key_press.append(globals()["key_press{}".format(i+1)])
 
-bindglobal=[]
-def applyhotkey():
-    global bindglobal
-    bindglobal=[]
-    for i in range(len(hotkey_desc)):
-        bg=BG()
-        bindglobal.append(bg)
-    for i in range(len(hotkey_desc)):
-        bindglobal[i].start()
-        curkey=cur_hotkey[i].split(" ")
-        curkeycode=""
-        if len(curkey)==1:
-            curkeycode=curkey[0]
+poll_job=None
+poll_prev={}
+poll_last_release={}
+
+GetAsyncKeyState = user32.GetAsyncKeyState
+GetAsyncKeyState.argtypes = [ctypes.c_int]
+GetAsyncKeyState.restype = ctypes.c_short
+
+POLL_VK_PUNCT={"[":219,"]":221,";":186,"'":222,",":188,".":190,"/":191,"-":189,"=":187, "Delete":46}
+
+def poll_vk(key):
+    if key in POLL_VK_PUNCT:
+        return POLL_VK_PUNCT[key]
+    if len(key) == 1:
+        return ord(key.upper())
+    if key.startswith("F") and key[1:].isdigit():
+        return 111 + int(key[1:])
+    return 0
+
+def poll_hotkeys():
+    global poll_job
+    shift = (GetAsyncKeyState(0x10) & 0x8000) != 0
+    now = time.time()
+
+    for i in range(lenhotkey):
+        parts = cur_hotkey[i].split(" ")
+        if len(parts) == 1:
+            mod, key = "n", parts[0]
         else:
-            if curkey[0]=="s":
-                if curkey[1] in string.ascii_lowercase:
-                    curkeycode=curkey[1].upper()
+            mod, key = parts[0], parts[1]
+
+        vk = poll_vk(key)
+        if vk == 0:
+            continue
+
+        down = (GetAsyncKeyState(vk) & 0x8000) != 0
+        prev = poll_prev.get(i, down)
+        poll_prev[i] = down
+
+        fire = False
+        if mod == "d":
+            if prev and not down:
+                timediff=now - poll_last_release.get(i, 0)
+                if 0.06 < timediff < 0.5:
+                    fire = True
+                    poll_last_release[i] = 0
                 else:
-                    curkeycode="Shift-"+curkey[1]
-            elif curkey[0]=="d":
-                curkeycode="Double-KeyRelease-"+curkey[1]
-        bindglobal[i].gbind("<{}>".format(curkeycode),key_press[i])
+                    poll_last_release[i] = now
+        elif down and not prev:
+            if mod == "s":
+                fire = shift
+            else:
+                fire = not shift
+        if fire:
+            try:
+                key_press[i]()
+            except Exception as e:
+                option_info.config(text="Hotkey error",fg="#AA0000")
+
+    poll_job = win.after(10, poll_hotkeys)
+
+def stop_hotkeys():
+    global poll_job
+    if poll_job is not None:
+        try:
+            win.after_cancel(poll_job)
+        except Exception:
+            pass
+        poll_job = None
+
+def applyhotkey():
+    stop_hotkeys()
+    poll_prev.clear()
+    poll_last_release.clear()
+    poll_hotkeys()
+
 applyhotkey()
 
 # Valid keybind
 valid_key=[]
 valid_code=[]
-valid_mod=[]
 for i in range(10):
     valid_key.append(str(i))
     valid_code.append(48+i)
-    valid_mod.append(0)
 for i in range(26):
     valid_key.append(string.ascii_lowercase[i])
     valid_code.append(65+i)
-    valid_mod.append(1)
 for i in range(10):
     valid_key.append("F"+str(i+1))
     valid_code.append(112+i)
-    valid_mod.append(1)
     
-valid_key=valid_key+["F12","[","]",";","'",",",".","/","-","="]
-valid_code=valid_code+[123,219,221,186,222,188,190,191,189,187]
-valid_mod=valid_mod+[0]*10
+valid_key=valid_key+["F12","[","]",";","'",",",".","/","-","=","Delete"]
+valid_code=valid_code+[123,219,221,186,222,188,190,191,189,187,46]
 
 # Change keybind
 curkey=""
@@ -1436,8 +1475,7 @@ def changehotkey():
     cal_cancel.place_forget()
     calibrating_align=0
     
-    for i in range(len(hotkey_desc)):
-        bindglobal[i].stop()
+    stop_hotkeys()
 
     changehotkeylist.place(x=15,y=10)
     changehotkeylist.set("Hotkey action")
@@ -1455,16 +1493,9 @@ def hotkeylisten(event):
     global curkey
     if event.keycode in valid_code:
         curmod=changehotkeymod.get()
-        valid=True
-        if curmod=="Shift" and valid_mod[valid_code.index(event.keycode)]==0:
-            valid=False
-
-        if valid:
-            curkey=valid_key[valid_code.index(event.keycode)]
-            changehotkeylabel.config(text="Key: "+curkey)
-            set_infobar()
-        else:
-            option_info.config(text="Invalid key. Try other keys.",fg="#AA0000")
+        curkey=valid_key[valid_code.index(event.keycode)]
+        changehotkeylabel.config(text="Key: "+curkey)
+        set_infobar()
     else:
         option_info.config(text="Invalid key. Try other keys.",fg="#AA0000")
 
@@ -1476,10 +1507,6 @@ def hotkeychange():
         return()
     if  changehotkeylist.get()=="Hotkey action":
         option_info.config(text="Choose which hotkey action to change",fg="#AA0000")
-        return()
-    if changehotkeymod.get()=="Shift" and valid_mod[valid_key.index(curkey)]==0:
-        option_info.config(text="Invalid key. Try other keys. Hotkey didn't changed.",fg="#AA0000")
-        curkey=""
         return()
     keyind=hotkey_desc.index(changehotkeylist.get())
     if changehotkeymod.get()=="Shift":
@@ -2220,8 +2247,7 @@ def close():
     f.close()
 
     # Undo keybind
-    for i in range(len(hotkey_desc)):
-        bindglobal[i].stop()
+    stop_hotkeys()
 
     # Close window
     win.quit()
