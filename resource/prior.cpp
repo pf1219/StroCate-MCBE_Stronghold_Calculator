@@ -77,6 +77,10 @@ int calculate_prior(int x1, int z1, int str_within, int prev_layout, int simul, 
         for(int i=0 ; i<ncand ; i++){res[i].prob /= sumprob;}
     }
 
+    sort(res, res+ncand, [](const Result& a, const Result& b) {
+        return a.prob > b.prob;
+    });
+
     /* calculating info */
     for(int i=0 ; i<ncand ; i++){
         xvilprob += res[i].prob*res[i].ratio;
@@ -84,6 +88,7 @@ int calculate_prior(int x1, int z1, int str_within, int prev_layout, int simul, 
         zmean += (res[i].z*16+4)*res[i].prob;
     }
     
+    info[0]=xvilprob;
     info[1]=xmean;
     info[2]=zmean;
 
